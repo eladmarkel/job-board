@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base target="_blank">
+<title>המשרות שלי</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#96653A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="המשרות שלי">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{--bg:#F6EEE3;--card:#FCF8F2;--soft:#F1E6D7;--ink:#3A2C21;--muted:#7D6A5A;--teak:#96653A;--teak-d:#5E3A1C;--line:#E7D9C6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Rubik,Arial,sans-serif;font-size:15px;line-height:1.55;padding-bottom:80px}
+header{position:sticky;top:0;z-index:2;background:var(--teak);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px}
+.wrap{max-width:560px;margin:0 auto}
+header .app{font-size:13px;color:#F6E9DD}
+header .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+header h1{font-size:23px;font-weight:600}
+header .meta{font-size:12px;color:#F6E9DD}
+main{max-width:560px;margin:0 auto;padding:16px 12px}
+.card{position:relative;background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(94,58,28,.07)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.head{display:flex;gap:11px;min-width:0;align-items:center}
+.score{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none;padding:0;border:0}
+button.score{box-shadow:0 0 0 2px var(--card),0 0 0 3px currentColor}
+.good{background:#DFF0E2;color:#17693A}.mid{background:#F8EBCF;color:#855710}.low{background:#F5DEDA;color:#9A302B}
+.title{font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:13px}
+.src{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);white-space:nowrap;flex:none}
+.src b{color:#fff;border-radius:6px;min-width:19px;height:19px;padding:0 3px;display:inline-flex;align-items:center;justify-content:center}
+h3{font-size:12px;color:var(--teak);font-weight:600;margin-top:12px}
+ul{padding-inline-start:18px}
+.note{background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button,.btn{font:inherit;font-size:14px;border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.primary{background:var(--teak);color:#fff}
+button[aria-pressed="true"]{background:var(--teak);color:#fff}
+button:disabled{opacity:.6}
+input,textarea{font:inherit;width:100%;border:0;background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;margin-top:8px;box-shadow:inset 0 0 0 1px var(--line)}
+.sec{font-weight:600;font-size:16px;margin-bottom:6px}
+.item{padding:12px 0}.item+.item{border-top:1px solid var(--line)}
+.bar{height:10px;border-radius:6px;min-width:6px}
+.line{display:flex;align-items:center;gap:8px;margin-top:9px}
+.grow{flex:1;min-width:0}
+nav[hidden]{display:none}
+nav{position:fixed;bottom:0;right:0;left:0;background:var(--card);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));box-shadow:0 -2px 12px rgba(94,58,28,.08);border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;flex-direction:column;gap:1px;font-size:11px;color:var(--muted);border-radius:14px;padding:6px 0;justify-content:center}
+nav button i{font-size:21px}
+nav button[aria-current="page"]{background:var(--soft);color:var(--teak-d);font-weight:600}
+#toast{position:fixed;bottom:92px;right:16px;left:16px;margin:0 auto;max-width:420px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;display:none;z-index:3}
+.empty{text-align:center;color:var(--muted);padding:40px 16px}
+.head .muted{line-height:1.3;margin-top:3px}
+.from{margin:16px 0;line-height:19px}.from+h3{margin-top:0;line-height:1.2}
+nav button{position:relative}
+.dot{position:absolute;top:2px;left:50%;margin-left:-20px;min-width:17px;height:17px;border-radius:9px;background:#C8372D;color:#fff;font-size:11px;font-weight:600;line-height:17px;font-style:normal}
+#trash{position:fixed;bottom:86px;left:50%;margin-left:-28px;width:56px;height:56px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3;box-shadow:0 4px 16px rgba(58,44,33,.3)}
+.pop{position:absolute;right:16px;left:16px;z-index:1;background:var(--card);border-radius:14px;padding:12px 14px 14px;font-size:14px;box-shadow:0 6px 24px rgba(58,44,33,.25),0 0 0 1px var(--line)}
+.pop .x{float:left;background:none;padding:0 6px;font-size:18px;line-height:1.2;color:var(--muted)}
+.flag{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:#9A302B;font-weight:600}
+.flag svg{flex:none}
+.count{font-size:34px;font-weight:600;color:#9A302B;line-height:1.2}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="app">לוח המשרות של אלעד</div><div class="row"><h1 id="page"></h1><span class="meta" id="meta"></span></div></div></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="toast" role="status"></div>
+<script>
+(function () {
+  const TABS = [["new", "ti-sparkles", "חדשות", "משרות חדשות"], ["sent", "ti-send", "הוגש", "משרות שהגשתי"],
+    ["flag", "ti-flag", "לא ענו", "עוד לא ענו"], ["proc", "ti-messages", "בתהליך", "בתהליך"],
+    ["ins", "ti-chart-bar", "תובנות", "תובנות"], ["comp", "ti-building", "חברות", "חברות במעקב"]];
+  const SOURCES = { linkedin: ["in", "LinkedIn", "#0A66C2"], drushim: ["ד", "דרושים", "#D2621E"],
+    alljobs: ["AJ", "AllJobs", "#2E7D4F"], other: ["★", "אתר החברה", "#6B4E9B"] };
+  const main = document.getElementById("main"), nav = document.getElementById("nav");
+  let data = null, tab = "new", period = "week", busy = false;
+  const ui = {};                                  // per job: "reject" | "note"
+  // Jobs whose page was opened. Kept in the browser too, so it survives a page reload.
+  let asked = {};
+  try { asked = JSON.parse(localStorage.getItem("asked") || "{}"); } catch (e) {}
+  const store = {
+    get: () => asked,
+    set: (id, on) => { on ? asked[id] = 1 : delete asked[id]; try { localStorage.setItem("asked", JSON.stringify(asked)); } catch (e) {} }
+  };
+
+  // All job text comes from outside sites, so it is only ever set as text, never as HTML.
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => {
+      if (k === "on") n.addEventListener("click", v);
+      else if (k === "class") n.className = v;
+      else n.setAttribute(k, v);
+    });
+    kids.flat().forEach(k => { if (k !== null && k !== undefined && k !== false) n.append(k); });
+    return n;
+  }
+  const icon = name => el("i", { class: "ti " + name, "aria-hidden": "true" });
+  const btn = (label, on, cls) => el("button", { type: "button", class: cls || "", on }, label);
+  const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const daysSince = d => d ? Math.round((new Date(iso(new Date())) - new Date(d)) / 864e5) : 0;
+  const ago = d => { if (!d) return ""; const n = daysSince(d); return n <= 0 ? "היום" : n === 1 ? "אתמול" : `לפני ${n} ימים`; };
+  const shortDate = d => `${+d.slice(8)}.${+d.slice(5, 7)}`;
+  const srcKey = s => { const t = String(s).toLowerCase(); return t.includes("linkedin") ? "linkedin" : t.includes("drushim") || t.includes("דרושים") ? "drushim" : t.includes("alljobs") ? "alljobs" : "other"; };
+  const badge = key => { const [mark, name, color] = SOURCES[key]; const b = el("b", {}, mark); b.style.background = color; return el("span", { class: "src" }, b, name); };
+  const lines = text => { const t = String(text || "").trim(); if (!t) return []; return (t.includes("\n") ? t.split("\n") : t.split(/(?<=\.)\s+/)).map(s => s.replace(/^[•\-·]\s*/, "").trim()).filter(Boolean); };
+  const list = text => el("ul", {}, lines(text).map(l => el("li", {}, l)));
+
+  function toast(text) {
+    const t = document.getElementById("toast");
+    t.textContent = text; t.style.display = "block";
+    clearTimeout(t.timer); t.timer = setTimeout(() => t.style.display = "none", 3500);
+  }
+  // ---------- server: the sheet's script, opened only with the personal key ----------
+  const API = "https://script.google.com/macros/s/AKfycbzrt1yONresp7bPeyySEumcbFnpVKDWzdL9-lQgQaFLL8ZXD9OOhtbPWwGN1U7-1jAfug/exec";
+  let key = "";
+  try { key = localStorage.getItem("key") || ""; } catch (e) {}
+  function api(fn, args) {
+    return fetch(API, { method: "POST", body: JSON.stringify({ key, fn, args }) })
+      .then(r => r.json()).then(res => { if (res.error) throw new Error(res.error); return res.data; });
+  }
+  function askKey(message) {
+    const input = el("input", { type: "password", "aria-label": "קוד אישי", placeholder: "הדבק כאן את הקוד האישי", autocomplete: "off" });
+    nav.hidden = true;
+    main.replaceChildren(el("div", { class: "card" }, el("div", { class: "sec" }, "כניסה"),
+      el("div", { class: "muted" }, message || "הקוד נמצא בגיליון, בלשונית ״קוד אישי״. מדביקים פעם אחת."), input,
+      el("div", { class: "btns" }, btn("כניסה", () => {
+        key = input.value.trim();
+        if (!key) return toast("הדבק את הקוד");
+        try { localStorage.setItem("key", key); } catch (e) {}
+        load();
+      }, "primary"))));
+  }
+  function badKey() {
+    key = "";
+    try { localStorage.removeItem("key"); } catch (e) {}
+    askKey("הקוד לא התקבל. העתק אותו שוב מהגיליון.");
+  }
+  function call(fn, args, done) {
+    if (busy) return;
+    busy = true; document.querySelectorAll("main button").forEach(b => b.disabled = true);
+    api(fn, args).then(res => { busy = false; data = res; if (done) done(); draw(); },
+      err => { busy = false; if (err.message === "key") return badKey(); toast("הפעולה נכשלה: " + err.message); draw(); });
+  }
+  const setStatus = (job, status, msg) => call("setStatus", [job.id, status], () => { store.set(job.id, false); delete ui[job.id]; toast(msg); });
+
+  // ---------- leaving the list ----------
+  // The pressed button lights up, then the card shrinks into its new tab, or into a bin.
+  let moving = false;
+  function trashCan() {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    Object.entries({ viewBox: "0 0 24 24", width: 28, height: 28, fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }).forEach(([k, v]) => svg.setAttribute(k, v));
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5");
+    svg.append(path);
+    const can = el("div", { id: "trash" });
+    can.append(svg);
+    document.body.append(can);
+    return can;
+  }
+  function go(event, to, run) {
+    if (busy || moving) return;
+    const button = event.currentTarget, box = button.closest(".card");
+    button.classList.add("primary");
+    if (!box || !box.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return run();
+    moving = true;
+    button.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 220 });
+    setTimeout(() => {
+      const can = to === "trash" ? trashCan() : null;
+      const target = (can || nav.children[TABS.findIndex(t => t[0] === to)]).getBoundingClientRect();
+      const from = box.getBoundingClientRect();
+      const dx = target.left + target.width / 2 - (from.left + from.width / 2);
+      const dy = target.top + target.height / 2 - (from.top + from.height / 2);
+      box.style.zIndex = 4;
+      box.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.04)`, opacity: .35 }],
+        { duration: 600, easing: "cubic-bezier(.55,0,.6,1)", fill: "forwards" });
+      setTimeout(() => {
+        box.style.display = "none";
+        const end = () => { if (can) can.remove(); moving = false; run(); };
+        if (can) { can.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 250 }); setTimeout(end, 280); }
+        else end();
+      }, 600);
+    }, 220);
+  }
+
+  // ---------- job cards ----------
+  function rejectPanel(job) {
+    const picked = new Set();
+    const text = el("textarea", { rows: "2", placeholder: "במילים שלך", "aria-label": "סיבת הפסילה" });
+    const chips = data.reasons.map(r => {
+      const b = el("button", { type: "button", "aria-pressed": "false" }, r);
+      b.onclick = () => { picked.has(r) ? picked.delete(r) : picked.add(r); b.setAttribute("aria-pressed", picked.has(r)); };
+      return b;
+    });
+    return el("div", { class: "note" }, el("b", {}, "למה זה לא רלוונטי?"), el("div", { class: "btns" }, chips), text,
+      el("div", { class: "btns" },
+        btn("שמור סיבה", e => { const why = text.value.trim(); go(e, "trash", () => call("rejectJob", [job.id, [...picked], why], () => { store.set(job.id, false); delete ui[job.id]; toast("נפסלה. הסוכן ילמד מזה."); })); }),
+        btn("ביטול", () => { delete ui[job.id]; store.set(job.id, false); draw(); })));
+  }
+  function openLink(job, primary) {
+    if (!/^https?:\/\//i.test(job.url)) return null;
+    const a = el("a", { class: "btn" + (primary ? " primary" : ""), href: job.url, rel: "noopener noreferrer" }, icon("ti-external-link"), "לדף המשרה");
+    if (job.status === "חדש" || job.status === "שמור" || job.status === "להגיש") {
+      a.addEventListener("click", () => { store.set(job.id, true); setTimeout(draw, 400); });
+    }
+    return a;
+  }
+  // Same card everywhere: score + title + meta, source, role, requirements, buttons.
+  // Tapping the score opens the reason in a floating box.
+  const closePop = () => document.querySelectorAll(".pop").forEach(p => p.remove());
+  document.addEventListener("click", e => { if (!e.target.closest(".pop, button.score")) closePop(); });
+  function card(job, actions, when, flag) {
+    const cls = job.score >= 8 ? "good" : job.score >= 5 ? "mid" : "low";
+    const shown = String(job.score || "-");
+    const score = job.why
+      ? el("button", { type: "button", class: "score " + cls, "aria-label": "למה הציון " + shown }, shown)
+      : el("div", { class: "score " + cls, title: "ציון התאמה" }, shown);
+    const box = el("article", { class: "card" },
+      el("div", { class: "head" }, score, el("div", {},
+        el("div", { class: "title" }, job.title),
+        el("div", { class: "muted" }, [job.company, job.loc, when || ago(job.found || job.posted)].filter(Boolean).join(" · ")))),
+      el("div", { class: "from" }, badge(srcKey(job.source))),
+      job.desc && el("h3", {}, "מה עושים בתפקיד"), job.desc && list(job.desc),
+      job.req && el("h3", {}, "דרישות וניסיון"), job.req && list(job.req),
+      job.salary && el("div", { class: "muted" }, job.salary),
+      actions, flag);
+    if (job.why) score.addEventListener("click", () => {
+      const open = box.querySelector(".pop");
+      closePop();
+      if (open) return;
+      const pop = el("div", { class: "pop", role: "dialog" },
+        el("button", { type: "button", class: "x", "aria-label": "סגירה", on: closePop }, "×"),
+        el("b", {}, "למה הציון " + shown + "? "), job.why);
+      const head = box.querySelector(".head");
+      pop.style.top = head.offsetTop + head.offsetHeight + 8 + "px";   // below the title, never over it
+      box.append(pop);
+    });
+    return box;
+  }
+  const footer = (...kids) => el("div", { class: "btns" }, kids);
+  // An applied job stops being relevant for one of two reasons.
+  const dropPanel = job => el("div", { class: "note" }, el("b", {}, "למה זה כבר לא רלוונטי?"), footer(
+    btn("נדחיתי", e => go(e, "trash", () => setStatus(job, "נדחה", "הוסרה מהלוח"))),
+    btn("לא ענו, עבר יותר מדי זמן", e => go(e, "trash", () => setStatus(job, "אין תשובה", "הוסרה מהלוח"))),
+    btn("ביטול", () => { delete ui[job.id]; draw(); })));
+  const drop = job => btn("לא רלוונטי", () => { ui[job.id] = "drop"; draw(); });
+  const reject = job => btn("לא רלוונטי", () => { ui[job.id] = "reject"; draw(); });
+  function newCard(job) {
+    let actions;
+    if (ui[job.id] === "reject") actions = rejectPanel(job);
+    else if (store.get()[job.id]) actions = el("div", { class: "note" }, el("b", {}, "חזרת מדף המשרה. הגשת?"),
+      footer(
+        btn("הגשתי", e => go(e, "sent", () => setStatus(job, "הוגש", "עברה ל״הוגש״"))),
+        btn("לא הגשתי", () => { ui[job.id] = "reject"; draw(); }),
+        btn("אחליט אחר כך", () => { store.set(job.id, false); draw(); })));
+    else actions = footer(btn("הוגש", e => go(e, "sent", () => setStatus(job, "הוגש", "עברה ל״הוגש״"))), reject(job), openLink(job));
+    return card(job, actions);
+  }
+  // ---------- applied: up to two weeks in "sent", after that in "flag" ----------
+  const appliedOn = job => job.applied || job.updated || job.found || job.posted;
+  const waited = job => daysSince(appliedOn(job));
+  const weeksText = days => { const w = Math.floor(days / 7); return w === 1 ? "עבר שבוע" : w === 2 ? "עברו שבועיים" : `עברו ${w} שבועות`; };
+  function redFlag(text) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    Object.entries({ viewBox: "0 0 24 24", width: 18, height: 18, "aria-hidden": "true" }).forEach(([k, v]) => svg.setAttribute(k, v));
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", "M5 3h1.8v1H19l-3 4.5 3 4.5H6.8v8H5z"); path.setAttribute("fill", "#C8372D");
+    svg.append(path);
+    const box = el("div", { class: "flag" }, el("span", {}, text));
+    box.prepend(svg);
+    return box;
+  }
+  function sentCard(job) {
+    const days = waited(job);
+    const actions = ui[job.id] === "drop" ? dropPanel(job) : footer(
+      btn("בתהליך", e => go(e, "proc", () => setStatus(job, "בתהליך", "עברה ל״בתהליך״"))), drop(job), openLink(job));
+    return card(job, actions, "הוגשה " + ago(appliedOn(job)), days >= 7 ? redFlag(weeksText(days) + ". חזרו אליך?") : null);
+  }
+  function procCard(job) {
+    const stage = job.notes.split("\n").find(l => l.startsWith("שלב: "));
+    let edit = null;
+    if (ui[job.id] === "note") {
+      const input = el("input", { "aria-label": "שלב בתהליך", placeholder: "למשל: ראיון טלפוני ביום ראשון" });
+      edit = el("div", {}, input, el("div", { class: "btns" }, btn("שמור", () => input.value.trim() && call("setNote", [job.id, input.value.trim()], () => delete ui[job.id]), "primary")));
+    }
+    const actions = ui[job.id] === "drop" ? dropPanel(job) : footer(
+      job.status !== "הצעה" && btn("קיבלתי הצעה", () => setStatus(job, "הצעה", "מזל טוב!")),
+      drop(job), btn("עדכון שלב", () => { ui[job.id] = "note"; draw(); }), openLink(job));
+    return card(job, el("div", {}, stage && el("div", { class: "note" }, stage), actions, edit));
+  }
+
+  // ---------- lessons waiting for his verdict ----------
+  // Each daily run puts up to four lessons up for approval (their "ask" date); only the latest batch shows.
+  function toApprove() {
+    if (!data) return [];
+    const latest = data.lessons.reduce((m, l) => l.ask > m ? l.ask : m, "");
+    return latest ? data.lessons.filter(l => l.ask === latest && !l.mark) : [];
+  }
+
+  // ---------- companies ----------
+  function companies() {
+    const input = el("input", { "aria-label": "שם החברה", placeholder: "שם החברה (באנגלית, כמו באתר שלה)" });
+    return [el("div", { class: "card" }, el("div", { class: "muted" }, "הסוכן בודק בכל בוקר את עמוד הקריירה של החברות ברשימה."), input,
+      el("div", { class: "btns" }, btn("הוסף חברה", () => input.value.trim() ? call("addCompany", [input.value.trim()]) : toast("כתוב שם חברה"), "primary"))),
+      data.companies.map(c => el("div", { class: "card top" }, el("div", {}, el("div", { class: "title" }, c.name), el("div", { class: "muted" }, c.note)),
+        el("button", { type: "button", "aria-label": "הסר " + c.name, on: () => call("removeCompany", [c.name]) }, icon("ti-x"))))];
+  }
+
+  // ---------- insights ----------
+  function range() {
+    const now = new Date(); let from, to;
+    if (period === "week") {
+      from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+      to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 6);
+    } else {
+      from = new Date(now.getFullYear(), now.getMonth(), 1);
+      to = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    }
+    return [iso(from), iso(to)];
+  }
+  function pie(parts) {
+    const NS = "http://www.w3.org/2000/svg", R = 42, L = 2 * Math.PI * R;
+    const total = parts.reduce((s, p) => s + p[1], 0);
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 116 116"); svg.setAttribute("width", "124"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "התפלגות המשרות");
+    const ring = (color, len, off) => {
+      const c = document.createElementNS(NS, "circle");
+      Object.entries({ cx: 58, cy: 58, r: R, fill: "none", stroke: color, "stroke-width": 22, "stroke-dasharray": `${len} ${L - len}`, "stroke-dashoffset": -off, transform: "rotate(-90 58 58)" }).forEach(([k, v]) => c.setAttribute(k, v));
+      svg.append(c);
+    };
+    ring("#F1E6D7", L, 0);
+    let off = 0;
+    parts.forEach(p => { if (p[1]) { const len = p[1] / total * L; ring(p[2], len, off); off += len; } });
+    const t = document.createElementNS(NS, "text");
+    Object.entries({ x: 58, y: 65, "text-anchor": "middle", "font-size": 20, "font-weight": 600, fill: "#3A2C21" }).forEach(([k, v]) => t.setAttribute(k, v));
+    t.textContent = total; svg.append(t);
+    const legend = parts.map(p => { const dot = el("span", {}); dot.style.cssText = `width:11px;height:11px;border-radius:4px;background:${p[2]}`; return el("div", { class: "line" }, dot, `${p[0]}: ${p[1]}`); });
+    const box = el("div", { class: "line" }, el("div", { class: "grow" }, legend)); box.prepend(svg);
+    return box;
+  }
+  function insights() {
+    const [from, to] = range(), inside = d => d && d >= from && d <= to;
+    const sent = data.jobs.filter(j => inside(j.applied)).length;
+    const rejected = new Set(data.feedback.filter(f => inside(f.date)).map(f => f.id)).size;
+    const pending = data.jobs.filter(j => ["חדש", "שמור", "להגיש"].includes(j.status) && inside(j.found)).length;
+    const flagged = data.jobs.filter(j => j.status === "הוגש" && waited(j) >= 14).length;
+    const ranking = Object.keys(SOURCES).map(k => [k, data.jobs.filter(j => srcKey(j.source) === k && j.score >= 7).length])
+      .filter(r => r[1]).sort((a, b) => b[1] - a[1]);
+    const max = ranking.length ? ranking[0][1] : 1;
+    const toggle = (key, label) => el("button", { type: "button", "aria-pressed": period === key, on: () => { period = key; draw(); } }, label);
+    return [
+      el("div", { class: "card" }, el("div", { class: "top" },
+        el("div", {}, el("div", { class: "sec" }, period === "week" ? "השבוע" : "החודש"), el("div", { class: "muted" }, `${shortDate(from)} – ${shortDate(to)}`)),
+        el("div", { class: "btns" }, toggle("week", "שבוע"), toggle("month", "חודש"))),
+        pie([["הוגשו", sent, "#3E8E5E"], ["נפסלו", rejected, "#C4655C"], ["ממתינות", pending, "#D9B48F"]])),
+      el("div", { class: "card" }, el("div", { class: "sec" }, "עוד לא ענו"), el("div", { class: "count" }, String(flagged)),
+        el("div", { class: "muted" }, "הוגשו לפני שבועיים ומעלה")),
+      el("div", { class: "card" }, el("div", { class: "sec" }, "דירוג מקורות (משרות 7 ומעלה)"),
+        ranking.map(([k, n], i) => { const bar = el("div", { class: "bar" }); bar.style.cssText = `width:${n / max * 100}%;background:${SOURCES[k][2]}`; return el("div", { class: "line" }, el("span", { class: "muted" }, String(i + 1)), badge(k), el("div", { class: "grow" }, bar), el("span", { class: "muted" }, String(n))); })),
+      el("div", { class: "card" }, el("div", { class: "sec" }, "מה הסוכן למד עליך"),
+        toApprove().length ? toApprove().map(lesson) : el("div", { class: "muted" }, "אין כרגע מה לאשר."))
+    ];
+  }
+  function lesson(l) {
+    const mark = m => call("markLesson", [l.row, l.text, m], () => delete ui["L" + l.row]);
+    let body;
+    if (ui["L" + l.row]) {
+      const input = el("input", { "aria-label": "חידוד המסקנה", placeholder: "מה לחדד" });
+      body = el("div", {}, input, el("div", { class: "btns" }, btn("שמור", () => input.value.trim() && mark("חידוד: " + input.value.trim()), "primary")));
+    } else body = el("div", { class: "btns" }, btn("נכון", () => mark("אושר")), btn("לא נכון", () => mark("בוטל")), btn("לחדד", () => { ui["L" + l.row] = 1; draw(); }));
+    return el("div", { class: "item" }, el("div", {}, l.text), body);
+  }
+
+  // ---------- page ----------
+  function draw() {
+    const info = TABS.find(t => t[0] === tab);
+    document.getElementById("page").textContent = info[3];
+    document.getElementById("meta").textContent = data && data.updated ? "עודכן " + data.updated.slice(11) : "";
+    const waiting = toApprove().length;
+    nav.replaceChildren(...TABS.map(t => el("button", { type: "button", "aria-current": t[0] === tab ? "page" : "false", on: () => { tab = t[0]; draw(); window.scrollTo(0, 0); } }, icon(t[1]), t[2],
+      t[0] === "ins" && waiting ? el("em", { class: "dot", "aria-label": waiting + " ממתינות לאישור" }, String(waiting)) : null)));
+    if (!data) return;
+    const byScore = (a, b) => b.score - a.score || (b.found || "").localeCompare(a.found || "");
+    let out;
+    if (tab === "new") out = data.jobs.filter(j => ["חדש", "שמור", "להגיש"].includes(j.status)).sort(byScore).map(newCard);
+    else if (tab === "sent" || tab === "flag") out = data.jobs.filter(j => j.status === "הוגש" && (waited(j) >= 14) === (tab === "flag"))
+      .sort((a, b) => waited(b) - waited(a)).map(sentCard);
+    else if (tab === "proc") out = data.jobs.filter(j => ["בתהליך", "ראיון", "הצעה"].includes(j.status)).map(procCard);
+    else out = tab === "comp" ? companies() : insights();
+    if (tab === "new") document.getElementById("meta").textContent = `${out.length} משרות` + (data.updated ? " · עודכן " + data.updated.slice(11) : "");
+    main.replaceChildren(...(out.length ? out.flat() : [el("div", { class: "empty" }, tab === "new" ? "אין כרגע משרות שמחכות להחלטה." : "אין כאן משרות כרגע.")]));
+  }
+
+  function load() {
+    nav.hidden = false;
+    draw();
+    main.replaceChildren(el("div", { class: "empty" }, "טוען…"));
+    api("getData", []).then(res => { data = res; draw(); }, err => {
+      if (err.message === "key") return badKey();
+      main.replaceChildren(el("div", { class: "empty" }, "לא הצלחתי לטעון: " + err.message), el("div", { class: "empty" }, btn("נסה שוב", load)));
+    });
+  }
+  key ? load() : askKey();
+  // Back from the job page: show the "did you apply?" question.
+  // Not while a form is open: redrawing would erase what was typed.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && data && !busy && !Object.keys(ui).length) draw(); });
+})();
+</script>
+</body>
+</html>
