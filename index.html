@@ -267,33 +267,42 @@ nav button{position:relative}
   const reject = job => btn("לא רלוונטי", () => { ui[job.id] = "reject"; draw(); });
   // Hands the job to the Claude app, which tailors a copy of the CV in Canva. The rules and the
   // experience bank live in the private sheet, so nothing personal is kept in this public page.
-  function tailorCv(job) {
+  // The employer's own wording goes along (pasted from the job page), not the short summary.
+  function tailorCv(job, original) {
     const text = [
       "התאם את קורות החיים שלי למשרה הזאת.",
       "קודם קרא בגיליון ״סוכן משרות – מעקב״ את הלשונית ״הוראות קורות חיים״ ופעל לפיה.",
       "",
       "תפקיד: " + job.title,
       "חברה: " + job.company,
-      job.loc && "מיקום: " + job.loc,
-      job.url && "קישור: " + job.url,
-      job.desc && "מה עושים בתפקיד:\n" + job.desc,
-      job.req && "דרישות:\n" + job.req
-    ].filter(l => typeof l === "string").join("\n");
+      "קישור: " + job.url,
+      "",
+      original ? "פירוט התפקיד והדרישות, מועתק מדף המשרה:\n" + original
+        : "פתח את הקישור והעתק ממנו את פירוט התפקיד והדרישות במלואם. אם הדף לא נפתח, בקש ממני להדביק אותם. אל תסתמך על סיכום."
+    ].join("\n");
     const copy = () => navigator.clipboard.writeText(text)
       .then(() => toast("הבקשה הועתקה. פתח את Claude והדבק."), () => toast("לא הצלחתי להעתיק"));
     if (navigator.share) navigator.share({ text }).catch(e => { if (e.name !== "AbortError") copy(); });
     else copy();
   }
-  const tailor = job => btn("התאמת קו״ח", () => tailorCv(job));
+  function tailorPanel(job) {
+    const input = el("textarea", { rows: "6", placeholder: "הדבק כאן את פירוט התפקיד והדרישות", "aria-label": "פירוט התפקיד מדף המשרה" });
+    return el("div", { class: "note" }, el("b", {}, "התאמת קורות חיים"),
+      el("div", { class: "muted" }, "העתק מדף המשרה את הפירוט והדרישות והדבק כאן. אם תשאיר ריק, Claude ינסה לפתוח את הקישור."), input,
+      footer(btn("שלח ל-Claude", () => tailorCv(job, input.value.trim()), "primary"), openLink(job),
+        btn("חזרה", () => { delete ui[job.id]; draw(); })));
+  }
   function newCard(job) {
     let actions;
     if (ui[job.id] === "reject") actions = rejectPanel(job);
+    else if (ui[job.id] === "tailor") actions = tailorPanel(job);
     else if (store.get()[job.id]) actions = el("div", { class: "note" }, el("b", {}, "חזרת מדף המשרה. הגשת?"),
       footer(
         btn("הגשתי", e => go(e, "sent", () => setStatus(job, "הוגש", "עברה ל״הוגש״"))),
-        btn("לא הגשתי", () => { ui[job.id] = "reject"; draw(); }),
-        btn("אחליט אחר כך", () => { store.set(job.id, false); draw(); })));
-    else actions = footer(btn("הוגש", e => go(e, "sent", () => setStatus(job, "הוגש", "עברה ל״הוגש״"))), reject(job), tailor(job), openLink(job));
+        reject(job),
+        btn("אחליט אחר כך", () => { store.set(job.id, false); draw(); }),
+        btn("התאמת קו״ח", () => { ui[job.id] = "tailor"; draw(); })));
+    else actions = footer(btn("הוגש", e => go(e, "sent", () => setStatus(job, "הוגש", "עברה ל״הוגש״"))), reject(job), openLink(job));
     return card(job, actions);
   }
   // ---------- applied: up to two weeks in "sent", after that in "flag" ----------
