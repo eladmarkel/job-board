@@ -383,6 +383,39 @@ nav button{position:relative}
     return el("div", { class: "item" }, el("div", {}, l.text), body);
   }
 
+  // ---------- notifications ----------
+  // iPhone offers them only to the app on the home screen, and only after a tap.
+  let pushKeyText = "", registration = null;
+  const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  let subscribed = false;
+  const keyBytes = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  function preparePush() {
+    if (!canPush || registration) return;
+    navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(reg => {
+      registration = reg;
+      return Promise.all([api("pushKey", []), reg.pushManager.getSubscription()]);
+    }).then(([text, sub]) => {
+      pushKeyText = text;
+      if (sub && Notification.permission === "granted") return api("subscribe", [sub.endpoint]).then(() => subscribed = true);
+      subscribed = false;
+    }).then(() => { if (tab === "new" && !Object.keys(ui).length && !busy && !moving) draw(); }).catch(() => {});
+  }
+  function enablePush() {
+    Notification.requestPermission().then(answer => {
+      if (answer !== "granted") return draw();
+      return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(pushKeyText) })
+        .then(sub => api("subscribe", [sub.endpoint]))
+        .then(res => { if (res.code >= 300) throw new Error("קוד " + res.code); subscribed = true; toast("התראות הופעלו. תגיע עכשיו התראת בדיקה."); draw(); });
+    }).catch(err => toast("ההפעלה נכשלה: " + err.message));
+  }
+  const pushCard = () => canPush && pushKeyText && !subscribed && Notification.permission !== "denied" &&
+    el("div", { class: "card" }, el("div", { class: "sec" }, "התראה על משרות חדשות"),
+      el("div", { class: "muted" }, "עם מספר על האייקון במסך הבית."), el("div", { class: "btns" }, btn("הפעל התראות", enablePush, "primary")));
+  function iconBadge(count) {
+    if (!navigator.setAppBadge) return;
+    (count ? navigator.setAppBadge(count) : navigator.clearAppBadge()).catch(() => {});
+  }
+
   // ---------- page ----------
   function draw() {
     const info = TABS.find(t => t[0] === tab);
@@ -403,13 +436,16 @@ nav button{position:relative}
     else out = tab === "comp" ? companies() : insights();
     if (tab === "new") document.getElementById("meta").textContent = `${out.length} משרות` + (data.updated ? " · עודכן " + data.updated.slice(11) : "");
     main.replaceChildren(...(out.length ? out.flat() : [el("div", { class: "empty" }, tab === "new" ? "אין כרגע משרות שמחכות להחלטה." : "אין כאן משרות כרגע.")]));
+    const offer = tab === "new" && pushCard();
+    if (offer) main.prepend(offer);
+    iconBadge(dots.new[0]);
   }
 
   function load() {
     nav.hidden = false;
     draw();
     main.replaceChildren(el("div", { class: "empty" }, "טוען…"));
-    api("getData", []).then(res => { data = res; draw(); }, err => {
+    api("getData", []).then(res => { data = res; draw(); preparePush(); }, err => {
       if (err.message === "key") return badKey();
       main.replaceChildren(el("div", { class: "empty" }, "לא הצלחתי לטעון: " + err.message), el("div", { class: "empty" }, btn("נסה שוב", load)));
     });
