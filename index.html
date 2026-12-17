@@ -208,9 +208,18 @@ nav button{position:relative}
         btn("שמור סיבה", e => { const why = text.value.trim(); go(e, "trash", () => call("rejectJob", [job.id, [...picked], why], () => { store.set(job.id, false); delete ui[job.id]; toast("נפסלה. הסוכן ילמד מזה."); })); }),
         btn("ביטול", () => { delete ui[job.id]; store.set(job.id, false); draw(); })));
   }
+  // On iPhone a plain link opens inside this app, where he is not signed in. So LinkedIn jobs go
+  // to the LinkedIn app, and every other site to Chrome, by their own address schemes.
+  function outside(url) {
+    if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) return null;
+    const job = url.match(/linkedin\.com\/(?:comm\/)?jobs\/view\/(?:[^/?#]*-)?(\d+)/i);
+    return job ? "linkedin://jobs/view/" + job[1] : url.replace(/^http(s?):\/\//i, "googlechrome$1://");
+  }
   function openLink(job) {
     if (!/^https?:\/\//i.test(job.url)) return null;
-    const a = el("a", { class: "btn", href: job.url, rel: "noopener noreferrer" }, icon("ti-external-link"), "לדף המשרה");
+    const app = outside(job.url);
+    const a = el("a", { class: "btn", href: app || job.url, rel: "noopener noreferrer" }, icon("ti-external-link"), "לדף המשרה");
+    if (app) a.target = "_self";          // a new window would stay empty behind the other app
     if (job.status === "חדש" || job.status === "שמור" || job.status === "להגיש") {
       a.addEventListener("click", () => { store.set(job.id, true); setTimeout(draw, 400); });
     }
