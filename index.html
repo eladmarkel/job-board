@@ -276,9 +276,10 @@ nav button{position:relative}
       "תפקיד: " + job.title,
       "חברה: " + job.company,
       "קישור: " + job.url,
+      "מזהה משרה: " + job.id,
       "",
       original ? "פירוט התפקיד והדרישות, מועתק מדף המשרה:\n" + original
-        : "פתח את הקישור והעתק ממנו את פירוט התפקיד והדרישות במלואם. אם הדף לא נפתח, בקש ממני להדביק אותם. אל תסתמך על סיכום."
+        : "קרא את נוסח המשרה המלא מהלשונית ״נוסח מלא״ לפי המזהה. אם אין שם, פתח את הקישור, ואם לא נפתח בקש ממני להדביק. אל תסתמך על סיכום."
     ].join("\n");
     const copy = () => navigator.clipboard.writeText(text)
       .then(() => toast("הבקשה הועתקה. פתח את Claude והדבק."), () => toast("לא הצלחתי להעתיק"));
@@ -288,7 +289,7 @@ nav button{position:relative}
   function tailorPanel(job) {
     const input = el("textarea", { rows: "6", placeholder: "הדבק כאן את פירוט התפקיד והדרישות", "aria-label": "פירוט התפקיד מדף המשרה" });
     return el("div", { class: "note" }, el("b", {}, "התאמת קורות חיים"),
-      el("div", { class: "muted" }, "העתק מדף המשרה את הפירוט והדרישות והדבק כאן. אם תשאיר ריק, Claude ינסה לפתוח את הקישור."), input,
+      el("div", { class: "muted" }, "לרוב אפשר להשאיר ריק: Claude קורא את הנוסח שהסריקה שמרה. אם אין, אפשר להדביק כאן."), input,
       footer(btn("שלח ל-Claude", () => tailorCv(job, input.value.trim()), "primary"), openLink(job),
         btn("חזרה", () => { delete ui[job.id]; draw(); })));
   }
