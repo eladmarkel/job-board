@@ -388,13 +388,15 @@ nav button{position:relative}
     const info = TABS.find(t => t[0] === tab);
     document.getElementById("page").textContent = info[3];
     document.getElementById("meta").textContent = data && data.updated ? "עודכן " + data.updated.slice(11) : "";
-    const waiting = toApprove().length;
+    const isNew = j => ["חדש", "שמור", "להגיש"].includes(j.status);
+    // Red counters on the tabs: jobs waiting for a decision, lessons waiting for approval.
+    const dots = { new: [data ? data.jobs.filter(isNew).length : 0, "משרות חדשות"], ins: [toApprove().length, "ממתינות לאישור"] };
     nav.replaceChildren(...TABS.map(t => el("button", { type: "button", "aria-current": t[0] === tab ? "page" : "false", on: () => { tab = t[0]; draw(); window.scrollTo(0, 0); } }, icon(t[1]), t[2],
-      t[0] === "ins" && waiting ? el("em", { class: "dot", "aria-label": waiting + " ממתינות לאישור" }, String(waiting)) : null)));
+      dots[t[0]] && dots[t[0]][0] ? el("em", { class: "dot", "aria-label": dots[t[0]].join(" ") }, String(dots[t[0]][0])) : null)));
     if (!data) return;
     const byScore = (a, b) => b.score - a.score || (b.found || "").localeCompare(a.found || "");
     let out;
-    if (tab === "new") out = data.jobs.filter(j => ["חדש", "שמור", "להגיש"].includes(j.status)).sort(byScore).map(newCard);
+    if (tab === "new") out = data.jobs.filter(isNew).sort(byScore).map(newCard);
     else if (tab === "sent" || tab === "flag") out = data.jobs.filter(j => j.status === "הוגש" && (waited(j) >= 14) === (tab === "flag"))
       .sort((a, b) => waited(b) - waited(a)).map(sentCard);
     else if (tab === "proc") out = data.jobs.filter(j => ["בתהליך", "ראיון", "הצעה"].includes(j.status)).map(procCard);
@@ -413,9 +415,14 @@ nav button{position:relative}
     });
   }
   key ? load() : askKey();
-  // Back from the job page: show the "did you apply?" question.
+  // Back to the board (also from a job page): show the "did you apply?" question, then fetch what is new.
   // Not while a form is open: redrawing would erase what was typed.
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && data && !busy && !Object.keys(ui).length) draw(); });
+  const idle = () => !document.hidden && data && !busy && !moving && !Object.keys(ui).length;
+  document.addEventListener("visibilitychange", () => {
+    if (!idle()) return;
+    draw();
+    api("getData", []).then(res => { if (idle()) { data = res; draw(); } }, () => {});   // silent: the shown list stays
+  });
 })();
 </script>
 </body>
